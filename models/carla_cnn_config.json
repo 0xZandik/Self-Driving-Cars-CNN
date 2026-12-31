@@ -1,0 +1,18 @@
+{
+  "layout": "nhwc",
+  "color": "rgb",
+  "normalize": "udacity",
+  "crop": "35:20",
+  "source_width": 288,
+  "source_height": 200,
+  "input_width": 200,
+  "input_height": 66,
+  "input_channels": 3,
+  "steer_scale": 1.0,
+  "output_index": 0,
+  "model_camera_width": 288,
+  "model_camera_height": 200,
+  "fov": 90.0,
+  "steer_convention": "CARLA VehicleControl.steer in [-1,1] (-1=left, +1=right)",
+  "local_runner": "C:\\Users\\YourUserName\\Desktop\\CARLA 0.9.8\\PY_MY_MODEL\\run_model_carla_generic.py"
+}
