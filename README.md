@@ -17,30 +17,6 @@ Everything heavy (dataset download/decode/H5 build, TensorFlow, `tf-keras`, `tf2
 | `dataset\` | Default output folder for `carla_data.h5`, `carla_data_meta.json`, and `carla_data_preview_center.png`. |
 | `models\` | Default folder for downloaded `carla_cnn_steering.onnx`, `carla_cnn_steering.h5`, `carla_cnn_config.json`, `carla_cnn_history.json`, and `HOW_TO_RUN_TRAINED_MODEL.txt`. |
 
-### Easy double-click workflow (`BAT\` folder)
-
-For local Windows batch file execution (`1_Start_CARLA.bat`, `11_Run_Trained_CNN_Model.bat`, etc.), see the dedicated **[BAT/README.md](../BAT/README.md)** runbook.
-
-### Copy-paste PowerShell commands
-
-```powershell
-# 0. Start CARLA server (if not running)
-& "$env:LOCALAPPDATA\Programs\Python\Python37\python.exe" "C:\CARLA_Root\PY\start_carla.py"
-
-# 1. One-time Google login (tick ALL permission checkboxes on Google's page, then paste code from Google page)
-& "C:\Users\YourUserName\.colab-cli-venv\Scripts\colab.exe" logout
-& "C:\Users\YourUserName\.colab-cli-venv\Scripts\colab.exe" sessions
-
-# 2. Collect CARLA data (default 20,000 timestamps; use --overwrite for a fresh file, or omit to append)
-& "$env:LOCALAPPDATA\Programs\Python\Python37\python.exe" "C:\CARLA_Root\PY_MY_MODEL\collect_carla_data.py" --frames 20000 --npc 10 --overwrite
-
-# 3. Train on Colab GPU and download + verify locally
-& "C:\Users\YourUserName\.colab-cli-venv\Scripts\python.exe" "C:\CARLA_Root\PY_MY_MODEL\run_colab_training.py" --epochs 25 --gpu T4
-
-# 4. Run the trained model in CARLA (ONNX, model steering — not autopilot)
-& "$env:LOCALAPPDATA\Programs\Python\Python37\python.exe" "C:\CARLA_Root\PY_MY_MODEL\run_model_carla_generic.py" --model "C:\CARLA_Root\PY_MY_MODEL\models\carla_cnn_steering.onnx" --backend onnx --no-sync
-```
-
 ### Watch `run_my_model.py` (live visual demo of your trained CNN)
 
 `run_my_model.py` drives `models\carla_cnn_steering.onnx` (autopilot OFF) using `carla_cnn_config.json` preprocessing (`RGB`, crop `68:19`, `320x192` sensor, FOV `90`) and shows:
@@ -117,9 +93,6 @@ This folder also contains your pre-existing Udacity-trained models and bridges:
 6. **Chase camera (window view):** shows the car driving through the world in third-person (like `manual_control.py`), with a HUD (steer/throttle/brake/speed/FPS). Press **ESC** or close window to quit (cleans up actors).
 
 This is **your model** driving. It does **not** use CARLA `BasicAgent`/`RoamingAgent` and does **not** use `vehicle.set_autopilot(True)`.
-
-## Important note (domain gap)
-Your model was trained on **Udacity simulator** images, not CARLA images. The bridge/preprocessing is correct, but CARLA roads/textures/lighting look different, so the car may drift or leave the lane. That is expected for a direct transfer. You can tune `--steer-gain` / `--max-speed` / spawn point, but best results come from training/fine-tuning on CARLA data.
 
 ## Run (PowerShell)
 
@@ -221,12 +194,6 @@ Examples:
 
 ## What is NOT installed (and why)
 - **TensorFlow / PyTorch** are very large downloads (hundreds of MB to GB) and Python 3.7 wheel availability is limited/fragile on modern Windows setups.
-- On this PC you already have local venvs with ML packages at:
-  - `D:\bachelor final year\capstone\Capstone_project\Deep\Deep\deepenv` (has `tensorflow-2.7.0`, `torch-1.10.0`, `keras-2.7.0`, but it expects Python 3.8 at `C:\Users\lazypuppet\...` so it cannot run on this machine as-is)
-  - `D:\bachelor final year\capstone\self\self\self` (tensorflow present, also Python 3.8-bound)
-- Practical options for “run any architecture” without huge downloads:
-  1. Install **Python 3.8 (64-bit)** (small installer) so those existing local envs can be used, OR
-  2. Export models to **ONNX** / **TorchScript** and run via `run_onnx_model.py` / `run_torchscript_model.py` (ONNX runtime is already installed).
 
 ## Dependency note
 - Uses Python 3.7 + `numpy` + `pygame` + `carla` (already set up).
